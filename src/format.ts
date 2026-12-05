@@ -1,4 +1,4 @@
-// How the chips and the band write what Claude Code's status line says. Pure, so format.check.mjs
+// How the chips and the band write the session's figures. Pure, so format.check.mjs
 // calls it directly.
 
 /** 1234 -> "1.2k". */

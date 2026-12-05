@@ -1,7 +1,7 @@
 {
-  "id": "claude-status",
-  "name": "Claude status",
-  "description": "The branch, lines changed, usage limit, cost and time of a Claude chat's session, beside its message box.",
+  "id": "chat-status",
+  "name": "Chat status",
+  "description": "The branch, lines changed, usage limit, cost and time of a chat's session (Claude, Codex), beside its message box.",
   "icon": "icon.svg",
   "color": "#fbbf24",
   "version": "1.0.2",
@@ -9,5 +9,8 @@
   "permissions": [
     "chat",
     "processes"
+  ],
+  "replaces": [
+    "claude-status"
   ]
 }

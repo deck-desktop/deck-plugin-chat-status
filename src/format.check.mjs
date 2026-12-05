@@ -39,4 +39,4 @@ assert.equal(f.cacheTone(20 * 60_000), f.GREEN);
 assert.equal(f.cacheTone(5 * 60_000), f.AMBER);
 assert.equal(f.cacheTone(60_000), f.RED);
 
-console.log("claude-status: all checks passed");
+console.log("chat-status: all checks passed");

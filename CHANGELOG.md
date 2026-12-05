@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Renamed from Claude status: it works in any agent's chat. Lines changed and the session's time now
+  show over ACP too (Deck counts them), the buttons ask the chat's own agent, and the time chip copies
+  `codex resume` for a Codex chat. Installing it removes Claude status and keeps its settings.
+
 ## 1.0.2 (2026-11-16)
 
 - The chips' colours follow Deck's theme: the lines changed, the usage limit and the prompt cache

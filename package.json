@@ -1,5 +1,5 @@
 {
-  "name": "deck-plugin-claude-status",
+  "name": "deck-plugin-chat-status",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,5 +1,5 @@
-// Claude status: what Claude Code's status line says about a chat's session, as chips in its message
-// box row (the branch, lines changed, the usage limit, the cost, how long it has run, how long its prompt
+// Chat status: what a chat's session has done, as its agent reports it and Deck counts it (chat.claude,
+// in the shape of Claude Code's status line), as chips in its message box row (the branch, lines changed, the usage limit, the cost, how long it has run, how long its prompt
 // cache stays warm), and a band over
 // the box with more on whichever chip was clicked.
 import { useEffect, useState } from "react";
@@ -11,7 +11,7 @@ import { BLUE, cacheLeft, cacheTone, duration, GREEN, RED, resets, tone, usd } f
 import { patch, toggleBand, usePaneState } from "./store";
 import { useSettings } from "./settings";
 
-/** The folder Claude works in: its status line's, which follows it into one project of a workspace of
+/** The folder the agent works in: its status line's, which follows it into one project of a workspace of
  *  several (a `cd api`), as a status line of Claude Code's own finds the branch; the pane's folder until
  *  the first status line has come. */
 const folderOf = (chat: Chat) => {
@@ -22,12 +22,14 @@ const folderOf = (chat: Chat) => {
 // Its settings, drawn by Deck on its page of Settings; dispose stops their listener before a reload.
 export { dispose, settings } from "./settings";
 
-/** The parts of the status line read here (Claude Code writes more; see chat.claude). */
+/** The parts of the session's figures read here (Claude Code writes more; see chat.claude). */
 interface Limit { used_percentage?: number; resets_at?: number | string }
 const cost = (c: Chat) => c.claude?.cost as { total_cost_usd?: number; total_duration_ms?: number; total_lines_added?: number; total_lines_removed?: number } | undefined;
 const limits = (c: Chat) => c.claude?.rate_limits as { five_hour?: Limit; seven_day?: Limit } | undefined;
+/** The command that resumes a session in a terminal, by agent; an agent not named here gets no copy. */
+const RESUME: Record<string, string> = { claude: "claude --resume", codex: "codex resume" };
 
-/** The branch, read again whenever a turn starts or ends (Claude may have switched it). */
+/** The branch, read again whenever a turn starts or ends (the agent may have switched it). */
 function useBranch(cwd: string, working: boolean): string | null {
   const [branch, setBranch] = useState<string | null>(null);
   useEffect(() => {
@@ -53,16 +55,16 @@ function Chips({ pane, place }: { pane: string; place: Place }) {
   const c = cost(chat), limit = limits(chat)?.[cfg.limit];
   const added = c?.total_lines_added ?? 0, removed = c?.total_lines_removed ?? 0;
   const copyResume = () => {
-    const id = chat.claude?.session_id;
-    if (id) void navigator.clipboard.writeText(`claude --resume ${id}`)
-      .then(() => notify({ kind: "activity", source: "Claude status", title: "Copied the command that resumes this session", transient: true }))
-      .catch((e) => console.warn("[claude-status] copying failed", e));
+    const id = chat.claude?.session_id, run = RESUME[chat.agent.id];
+    if (id && run) void navigator.clipboard.writeText(`${run} ${id}`)
+      .then(() => notify({ kind: "activity", source: "Chat status", title: "Copied the command that resumes this session", transient: true }))
+      .catch((e) => console.warn("[chat-status] copying failed", e));
   };
   return (
     <>
       {cfg.branch && branch && <ChatChip active={s.band === "branch"} onClick={() => toggleBand(pane, "branch")} title="Branch: switch, or commit"><GitBranch size={12} />{branch}</ChatChip>}
       {cfg.lines && (added > 0 || removed > 0) && (
-        <ChatChip active={s.band === "changes"} onClick={() => toggleBand(pane, "changes")} title="Lines Claude changed in this session. Click to ask Claude to review or commit your uncommitted changes">
+        <ChatChip active={s.band === "changes"} onClick={() => toggleBand(pane, "changes")} title={`Lines ${chat.agent.name} changed in this session. Click to ask it to review or commit your uncommitted changes`}>
           <span style={{ color: GREEN }}>+{added}</span><span style={{ color: RED }}>−{removed}</span>
         </ChatChip>
       )}
@@ -138,7 +140,7 @@ function Bar({ name, limit, withDay }: { name: string; limit?: Limit; withDay: b
   );
 }
 
-function Branches({ pane, cwd }: { pane: string; cwd: string }) {
+function Branches({ pane, cwd, agent }: { pane: string; cwd: string; agent: string }) {
   const [current, setCurrent] = useState<string | null>(null);
   const [list, setList] = useState<string[]>([]);
   const load = () => void branchOf(cwd).then(async (b) => { setCurrent(b); setList(await recentBranches(cwd, b)); });
@@ -148,7 +150,7 @@ function Branches({ pane, cwd }: { pane: string; cwd: string }) {
       {list.map((b) => <ChatChip key={b} onClick={() => void switchBranch(cwd, b).then((ok) => { if (ok) patch(pane, { band: null }); })} title={`Switch to ${b}`}>{b}</ChatChip>)}
       {!list.length && <span className="text-text-muted">{current ? "No other local branches." : "Not a git repository."}</span>}
       <span className="flex-1" />
-      <ChatChip onClick={() => { void send(pane, "Commit my uncommitted changes with a clear commit message."); patch(pane, { band: null }); }}>Ask Claude to commit</ChatChip>
+      <ChatChip onClick={() => { void send(pane, "Commit my uncommitted changes with a clear commit message."); patch(pane, { band: null }); }}>Ask {agent} to commit</ChatChip>
     </div>
   );
 }
@@ -179,13 +181,13 @@ function Band({ pane }: { pane: string }) {
           {cost(chat)?.total_cost_usd != null && <span className="text-text-secondary">This session so far: {usd(cost(chat)!.total_cost_usd!)}</span>}
         </>
       )}
-      {s.band === "branch" && (<><Head pane={pane} title="Branch" /><Branches pane={pane} cwd={folderOf(chat)} /></>)}
+      {s.band === "branch" && (<><Head pane={pane} title="Branch" /><Branches pane={pane} cwd={folderOf(chat)} agent={chat.agent.name} /></>)}
       {s.band === "changes" && (
         <>
           <Head pane={pane} title="Uncommitted changes" />
           <div className="flex flex-wrap gap-1.5">
-            <ChatChip onClick={() => ask("Review my uncommitted changes (git diff HEAD) for bugs and anything worth simplifying.")}>Ask Claude to review them</ChatChip>
-            <ChatChip onClick={() => ask("Commit my uncommitted changes with a clear commit message.")}>Ask Claude to commit them</ChatChip>
+            <ChatChip onClick={() => ask("Review my uncommitted changes (git diff HEAD) for bugs and anything worth simplifying.")}>Ask {chat.agent.name} to review them</ChatChip>
+            <ChatChip onClick={() => ask("Commit my uncommitted changes with a clear commit message.")}>Ask {chat.agent.name} to commit them</ChatChip>
           </div>
         </>
       )}

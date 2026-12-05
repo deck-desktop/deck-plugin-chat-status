@@ -1,9 +1,9 @@
-// What the branch chip does: read the branch checked out in Claude's folder, list the recent ones, and
+// What the branch chip does: read the branch checked out in the agent's folder, list the recent ones, and
 // switch.
 import { exec } from "deck-plugin-sdk/bridge";
 import { notify } from "deck-plugin-sdk/ui";
 
-const source = "Claude status";
+const source = "Chat status";
 const notice = (title: string) => void notify({ kind: "activity", source, title, transient: true });
 const failure = (title: string, body?: string) => void notify({ kind: "error", source, title, body });
 

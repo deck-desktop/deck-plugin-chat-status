@@ -9,14 +9,14 @@ const IN = "chat";
 export const settings = [
   { in: IN, key: "at", title: "Where the chips sit", desc: "In the message box's row (left after the model, or right before send), or on a line of their own above the box.",
     choices: [["start", "Left"], ["end", "Right"], ["above", "Above"]], default: "end" },
-  { in: IN, key: "branch", title: "Branch", desc: "The git branch of Claude's folder, to switch or commit.", default: true },
-  { in: IN, key: "lines", title: "Lines changed", desc: "Lines Claude added and removed in the session.", default: true },
-  { in: IN, key: "usage", title: "Usage limit", desc: "How much of a usage limit is used.", default: true },
+  { in: IN, key: "branch", title: "Branch", desc: "The git branch of the agent's folder, to switch or commit.", default: true },
+  { in: IN, key: "lines", title: "Lines changed", desc: "Lines the agent added and removed in the session.", default: true },
+  { in: IN, key: "usage", title: "Usage limit", desc: "How much of a usage limit is used (Claude).", default: true },
   { in: IN, key: "cost", title: "Cost", desc: "What the session has cost so far.", default: true },
   { in: IN, key: "limit", title: "Usage limit shown", desc: "The other one is in the band the chip opens.",
     choices: [["five_hour", "Five-hour session"], ["seven_day", "Weekly"]], default: "five_hour" },
-  { in: IN, key: "time", title: "Session time", desc: "How long the session has run; a click copies the command that resumes it.", default: true },
-  { in: IN, key: "cache", title: "Prompt cache", desc: "How long the session's prompt cache stays warm. Past it, your next message sends the whole context again at full price.", default: true },
+  { in: IN, key: "time", title: "Session time", desc: "How long the session has run, when it began in this run of Deck; a click copies the command that resumes it.", default: true },
+  { in: IN, key: "cache", title: "Prompt cache", desc: "How long the session's prompt cache stays warm, where the agent says. Past it, your next message sends the whole context again at full price.", default: true },
 ] as const;
 
 type Row = (typeof settings)[number];
@@ -28,7 +28,7 @@ const subs = new Set<() => void>();
 
 const read = () => configRead("settings")
   .then((t) => { values = { ...defaults, ...(t.trim() ? JSON.parse(t) : {}) }; subs.forEach((f) => f()); })
-  .catch((e) => console.warn("[claude-status] settings load failed", e));
+  .catch((e) => console.warn("[chat-status] settings load failed", e));
 void read();
 // config-changed names a plugin's own config "settings" (the shim drops its data/<id>/ folder).
 const unlisten = listen<string[]>("config-changed", (e) => { if (e.payload.includes("settings")) void read(); });
