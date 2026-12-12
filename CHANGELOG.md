@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-12)
 
 - Renamed from Claude status: it works in any agent's chat. Lines changed and the session's time now
   show over ACP too (Deck counts them), the buttons ask the chat's own agent, and the time chip copies
