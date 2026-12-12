@@ -112,7 +112,7 @@ function CacheChip({ chat }: { chat: Chat }) {
   );
 }
 
-const card = "flex w-full flex-col gap-2 rounded-[12px] bg-card px-3 py-2.5 text-[12px] shadow-[inset_0_0_0_1px_var(--border-strong)]";
+const card = "flex w-full flex-col gap-2 rounded-[8px] bg-card px-3 py-2.5 text-[12px] shadow-[inset_0_0_0_1px_var(--border-strong)]";
 
 function Head({ pane, title }: { pane: string; title: string }) {
   return (
